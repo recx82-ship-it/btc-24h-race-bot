@@ -27,6 +27,8 @@ const LOOK_SHORT = 120; // 2-hour return window
 const LOOK_LONG = 240; // 4-hour return window (trend filter)
 const ENTRY_SHORT_BPS = 70n; // 2h return must exceed +70 bps to enter
 const ENTRY_LONG_BPS = 0n; // 4h return must be positive to enter
+const LOOK_CONFIRM = 30; // 30-minute return window (entry confirmation)
+const ENTRY_CONFIRM_BPS = 0n; // 30-min return must be positive to enter: don't chase a 2h rally that is already pulling back
 const EXIT_SHORT_BPS = -50n; // exit when the 2h return turns below -50 bps
 const TRAIL_BPS = 150n; // trailing stop: exit 150 bps below the peak since entry
 const HARD_STOP_BPS = 150n; // hard stop: exit 150 bps below average entry cost
@@ -113,7 +115,8 @@ await runBars({
     if (state.seq >= cooldownUntil && state.seq <= LAST_ENTRY_SEQ) {
       const rShort = retBps(close, closes[closes.length - 1 - LOOK_SHORT]);
       const rLong = retBps(close, closes[closes.length - 1 - LOOK_LONG]);
-      if (rShort > ENTRY_SHORT_BPS && rLong > ENTRY_LONG_BPS) {
+      const rConfirm = retBps(close, closes[closes.length - 1 - LOOK_CONFIRM]);
+      if (rShort > ENTRY_SHORT_BPS && rLong > ENTRY_LONG_BPS && rConfirm > ENTRY_CONFIRM_BPS) {
         const cash = state.cash;
         if (cash >= 1000000n) {
           peakSinceEntry = close;
